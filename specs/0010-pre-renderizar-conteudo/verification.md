@@ -29,7 +29,7 @@ Estabilidade: `npx playwright test --repeat-each=3` antes da revisão: 291 aprov
 | Interações atuais | ✔ local | E2E existentes verdes |
 | Lighthouse (5 rodadas × main) | ✔ no limite do LCP | Ver "Lighthouse" abaixo |
 | Caminho inexistente | ✔ | Produção: `/nao-existe` → 200, `#root` vazio, tela "404" com JS (igual ao antes: 200 + tela 404 no cliente) |
-| Docker | **Pendente** | Docker Desktop não estava rodando nesta máquina (rechecado em 11/12) |
+| Docker | ✔ | Imagem local (nginx): `/` e `/index.html` → 200 com 1 H1 e 4 H2; `/nao-existe` → 200 com `#root` vazio; `index.html` servido idêntico ao de `npm run build` (`cmp`) |
 
 ## Produção (`9d5fc5e`, 11/12/2026)
 
