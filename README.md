@@ -23,7 +23,7 @@ Portfólio pessoal moderno desenvolvido com React 18, TypeScript e Tailwind CSS,
 - **Lucide React** - Ícones SVG limpos e consistentes
 
 ### Roteamento
-- **Sem biblioteca de roteamento** - `src/App.tsx` mostra `Index` em `/` e `NotFound` em qualquer outro caminho (`window.location.pathname`); a Vercel reescreve tudo para o `index.html`
+- **Sem biblioteca de roteamento** - `src/App.tsx` mostra `Index` em `/` e `NotFound` em qualquer outro caminho (`pathname` passado por `main.tsx`); `/` é pré-renderizada no build e hidratada no cliente, e a Vercel reescreve os demais caminhos para o `app-shell.html`
 - **date-fns** - Manipulação de datas com locale pt-BR
 
 ### Development & Qualidade
@@ -105,7 +105,7 @@ npm run dev            # http://localhost:8080
 | Script | O que faz |
 |---|---|
 | `npm run dev` | Vite com HMR |
-| `npm run build` / `npm run preview` | Build de produção e preview local |
+| `npm run build` / `npm run preview` | Build de produção (cliente + SSR em `dist-ssr/` + pré-renderização da `/` por `scripts/prerender.mjs`) e preview local |
 | `npm run lint` | ESLint sem avisos tolerados |
 | `npm run typecheck` | TypeScript estrito para app e configs |
 | `npm test` | Vitest |
@@ -117,7 +117,7 @@ npm run dev            # http://localhost:8080
 
 ## Docker (alternativa local/self-host)
 
-A produção é a Vercel; o Docker é uma alternativa para rodar o site localmente ou em servidor próprio: o build é servido por Nginx, com fallback para as rotas do React.
+A produção é a Vercel; o Docker é uma alternativa para rodar o site localmente ou em servidor próprio: o build é servido por Nginx, com fallback para o `app-shell.html` nas rotas desconhecidas.
 
 ### Subir o ambiente
 
@@ -195,7 +195,9 @@ src/
 ├── App.tsx                  # Componente raiz com ErrorBoundary; `/` ou 404 pelo caminho
 ├── App.css                  # Estilos específicos do App
 ├── index.css                # Estilos globais e CSS variables (HSL)
-└── main.tsx                 # Entry point da aplicação
+├── entry-server.tsx         # Render no build para a pré-renderização da `/`
+├── prerender.ts             # Injeta o HTML no `#root` e valida o conteúdo pré-renderizado
+└── main.tsx                 # Entry point: hidrata o HTML pré-renderizado ou renderiza do zero
 ```
 
 ## ⚙️ Configuração
@@ -212,7 +214,7 @@ Não há backend: a seção de contato usa um link `mailto:` montado por `src/li
 2) **Deploy automático:**
    - Cada PR ganha um preview; cada merge em `main` vai para produção
    - O GitHub Actions (`.github/workflows/ci.yml`) só valida; quem publica é a Vercel
-   - `vercel.json` define o fallback da SPA e cabeçalhos de segurança/cache
+   - `vercel.json` define o fallback da SPA (`/app-shell.html`) e cabeçalhos de segurança/cache
 
 ### Vite
 - Path alias `@` apontando para `src/`

@@ -12,8 +12,11 @@ flowchart LR
 - **SPA estática** (`src/`): uma página (`/`) com Hero (`#inicio`), Projetos (`#projects`),
   Expertise (`#expertise`), Experiência (`#experience`) e Contato (`#contact`), seguidos do rodapé
   (`Footer.tsx`, único `contentinfo`), além de `NotFound` para as demais rotas. Não há biblioteca
-  de roteamento: `src/App.tsx` escolhe entre `Index` e `NotFound` por `window.location.pathname`, e
-  a Vercel reescreve todo caminho para o `index.html`. Sem tema alternável: o esquema de cores é
+  de roteamento: `src/App.tsx` escolhe entre `Index` e `NotFound` pelo `pathname` recebido por prop
+  (`src/main.tsx` passa `window.location.pathname`). A página inicial é pré-renderizada no build
+  (spec 0010): `dist/index.html` já traz o conteúdo no `#root` e `main.tsx` usa `hydrateRoot`;
+  caminhos desconhecidos recebem `dist/app-shell.html` (`#root` vazio) e renderizam com `createRoot`.
+  As seções da página ganham `data-ready` ao hidratar. Sem tema alternável: o esquema de cores é
   fixo por seção (`:root` claro e `.surface-dark` em `src/index.css`). Sem GSAP nem Framer Motion.
   O conteúdo fica em `src/content/portfolio.ts`; a lógica pura em `src/lib/filter-projects.ts` e
   `src/lib/active-section.ts`.
@@ -55,8 +58,8 @@ flowchart LR
 
 | Item | Onde |
 |---|---|
-| Build | `npm run build` → `dist/` (`vercel.json`) |
-| Fallback da SPA | rewrite de todas as rotas para `/index.html` (arquivos estáticos têm precedência) |
+| Build | `npm run build` → `dist/` (`vercel.json`): `vite build`, build SSR de `src/entry-server.tsx` em `dist-ssr/` e `scripts/prerender.mjs`, que grava `dist/index.html` pré-renderizado e `dist/app-shell.html`; o build falha se faltar o `h1` ou o `h2` de alguma seção (`src/prerender.ts`) |
+| Fallback da SPA | rewrite de todas as rotas para `/app-shell.html` (arquivos estáticos têm precedência, então `/` serve o `index.html` pré-renderizado); `vite preview` imita isso por um plugin em `vite.config.ts` |
 | Cabeçalhos | `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, HSTS; cache imutável em `/assets/*`; 7 dias (`max-age=604800, stale-while-revalidate=86400`) em `/hero/*`, `/projects/*` e `/og-image-*.jpg` |
 | Preview | um por PR (integração Git da Vercel) |
 | Produção | merge em `main` → https://samialuvanicedev.vercel.app |
@@ -70,7 +73,7 @@ O GitHub Actions apenas valida (`.github/workflows/ci.yml`); não publica nada.
 ### Alternativa: Docker (local ou servidor próprio)
 
 `docker compose up --build` gera o build e o serve com nginx na porta 8080 (`Dockerfile`,
-`nginx.conf`), com fallback da SPA. O `nginx.conf` não replica os cabeçalhos de segurança nem de
+`nginx.conf`), com fallback da SPA para `/app-shell.html`. O `nginx.conf` não replica os cabeçalhos de segurança nem de
 cache do `vercel.json`.
 
 ## SEO técnico
