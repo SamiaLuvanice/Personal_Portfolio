@@ -3,7 +3,7 @@ numero: 0010
 titulo: Conteúdo da página pré-renderizado no HTML
 tipo: melhoria
 prioridade: P1
-status: pronta
+status: implementada
 toca: [interface, conteudo]
 depende_de: ["0009"]
 issue: 32
