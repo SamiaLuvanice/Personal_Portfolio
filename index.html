@@ -48,6 +48,35 @@
     />
     <meta name="twitter:image" content="https://samialuvanicedev.vercel.app/og-image-2026.jpg" />
     <meta name="twitter:image:alt" content="Sâmia Luvanice, Full Stack Developer: retrato em preto e branco sobre fundo escuro com o nome em destaque" />
+
+    <!-- Dados estruturados Person + WebSite, no HTML estático para serem lidos sem JS (issue #33).
+         sameAs deve espelhar SOCIAL_LINKS em src/content/portfolio.ts (coberto por teste). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://samialuvanicedev.vercel.app/#person",
+            "name": "Sâmia Luvanice",
+            "jobTitle": "Desenvolvedora Full Stack",
+            "url": "https://samialuvanicedev.vercel.app/",
+            "image": "https://samialuvanicedev.vercel.app/hero/portrait-2026.webp",
+            "sameAs": ["https://github.com/SamiaLuvanice", "https://www.linkedin.com/in/samialuvanice/"],
+            "knowsAbout": ["React", "TypeScript", "Python", "FastAPI", "PostgreSQL", "Node.js", "Docker", "Desenvolvimento web full stack"],
+            "worksFor": { "@type": "Organization", "name": "Sound House", "url": "https://www.soundhouse.com.br/" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://samialuvanicedev.vercel.app/#website",
+            "url": "https://samialuvanicedev.vercel.app/",
+            "name": "Sâmia Luvanice",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://samialuvanicedev.vercel.app/#person" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
