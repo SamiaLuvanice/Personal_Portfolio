@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { statSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "node:path";
@@ -13,7 +13,13 @@ const appShellFallback = (): Plugin => ({
     const dist = path.resolve(__dirname, "dist");
     server.middlewares.use((req, _res, next) => {
       const pathname = (req.url ?? "/").split("?")[0];
-      const isFile = pathname !== "/" && existsSync(path.join(dist, decodeURIComponent(pathname)));
+      let isFile = false;
+      try {
+        const file = path.join(dist, decodeURIComponent(pathname));
+        isFile = file.startsWith(dist) && statSync(file, { throwIfNoEntry: false })?.isFile() === true;
+      } catch {
+        isFile = false; // caminho malformado (ex.: "/%"): vai para o app-shell, como na Vercel
+      }
       if (req.method === "GET" && pathname !== "/" && !isFile) req.url = "/app-shell.html";
       next();
     });
