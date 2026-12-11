@@ -24,12 +24,34 @@ Estabilidade: `npx playwright test --repeat-each=3` antes da revisão: 291 aprov
 | H1, H2 e projetos sem JS | ✔ local | E2E spec 0010 (desktop e mobile) |
 | ≥ 95% das palavras sem JS | ✔ local | mesmo E2E |
 | `href` e `alt` sem JS | ✔ local | mesmo E2E |
-| Sem divergência de hidratação | ✔ preview local (build de produção) | E2E de console; também em `/index.html`. **Pendente:** servidor de dev e preview da Vercel |
+| Sem divergência de hidratação | ✔ | E2E local; QA em produção (desktop e Pixel 7, `/` e `/index.html`): 0 erros/avisos. Servidor de dev: 0 mensagens (lá não há HTML pré-renderizado, então não hidrata) |
 | Build falha sem conteúdo | ✔ | `src/prerender.test.ts` (5 testes); timeout de 30 s no render |
 | Interações atuais | ✔ local | E2E existentes verdes |
-| Lighthouse (5 rodadas × main) | **Pendente** | precisa do preview da Vercel |
-| Caminho inexistente | ✔ local | `vite preview` imita a reescrita; **pendente** conferir com `curl` no preview da Vercel |
-| Docker | **Pendente** | Docker Desktop não estava rodando nesta máquina |
+| Lighthouse (5 rodadas × main) | ✔ no limite do LCP | Ver "Lighthouse" abaixo |
+| Caminho inexistente | ✔ | Produção: `/nao-existe` → 200, `#root` vazio, tela "404" com JS (igual ao antes: 200 + tela 404 no cliente) |
+| Docker | **Pendente** | Docker Desktop não estava rodando nesta máquina (rechecado em 11/12) |
+
+## Produção (`9d5fc5e`, 11/12/2026)
+
+- `curl`: `/` → 200, 1 H1 e 4 H2 no HTML; `/nao-existe` → 200, `#root` vazio.
+- QA (`qa`, Playwright, Googlebot, JS desligado): H1 "Sâmia Luvanice", H2 das 4 seções, os 4
+  projetos, `href` nos 4 links de projeto, `alt` nas 6 imagens de conteúdo (2 cópias decorativas do
+  retrato com `alt=""`). Palavras: 309 sem JS e 309 com JS (100%).
+- Interações após hidratação (desktop): navbar, copiar e-mail, acordeão da Expertise, título do
+  Contato, links e filtro dos projetos funcionam, sem erro de console.
+
+## Lighthouse
+
+Mobile, 5 rodadas intercaladas, `vite preview` local: `main` antes do merge (`9d5fc5e^1`) × `main`
+depois (`9d5fc5e`).
+
+| Build | Performance | TBT (ms) | LCP (ms) | CLS |
+| --- | --- | --- | --- | --- |
+| Antes | 94, 97, 95, 95, 97 (med. 95) | 7, 11, 3, 0, 6 (med. **6**) | 2737, 2276, 2728, 2721, 2282 (med. **2721**) | 0 |
+| Depois | 94 ×5 (med. 94) | 27, 28, 49, 63, 43 (med. **43**) | 2808–2822 (med. **2815**) | 0 |
+
+TBT +37 ms (limite +50) e LCP +94 ms (limite +100): passa, com o LCP no limite. A hidratação das
+quatro seções é o custo esperado (plano, "Risco de TBT").
 
 ## Mudanças de teste
 
