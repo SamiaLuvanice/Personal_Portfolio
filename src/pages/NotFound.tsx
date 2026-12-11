@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
-const NotFound = () => {
-    const { pathname } = window.location;
+const NotFound = ({ pathname }: { pathname: string }) => {
 
     useEffect(() => {
         console.error("404 Error: User attempted to access non-existent route:", pathname);

@@ -12,7 +12,7 @@ describe("App", () => {
 
   it("mostra o portfólio na raiz", () => {
     visit("/");
-    render(<App />);
+    render(<App pathname="/" />);
     expect(screen.getByRole("heading", { level: 1, name: /Sâmia\s+Luvanice/ })).toBeInTheDocument();
     expect(screen.queryByText("Página não encontrada.")).not.toBeInTheDocument();
   });
@@ -20,7 +20,7 @@ describe("App", () => {
   it("mostra a página não encontrada num endereço inexistente, com link de volta", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     visit("/nao-existe");
-    render(<App />);
+    render(<App pathname="/nao-existe" />);
     expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeInTheDocument();
     expect(screen.getByText("Página não encontrada.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");

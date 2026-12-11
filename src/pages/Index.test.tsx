@@ -48,6 +48,15 @@ describe("Index", () => {
     expect(Math.max(...steps)).toBe(1);
   });
 
+  it("hidratando HTML pré-renderizado, começa com todas as seções e as marca como prontas (spec 0010)", async () => {
+    stubIdleNever(); // sem escalonamento: todas precisam vir já na primeira renderização
+    render(<Index hydrated />);
+    await waitFor(allSectionsMounted);
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-ready="true"]')).toHaveLength(SECTION_TITLES.length),
+    );
+  });
+
   it("espera um momento ocioso (com prazo) antes de montar a próxima seção", async () => {
     const { request } = stubIdleNever();
     render(<Index />);
