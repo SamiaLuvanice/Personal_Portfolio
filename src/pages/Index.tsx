@@ -19,13 +19,17 @@ const SECTIONS = [
 ];
 
 /**
- * Avisa quando a seção terminou de montar. Fica dentro do mesmo Suspense da seção, então só
+ * Avisa quando a seção terminou de montar (ou de hidratar). Fica dentro do mesmo Suspense da seção, então só
  * monta junto com ela, depois que o chunk chega.
  */
-const SectionReady = ({ onReady }: { onReady: () => void }) => {
+const SectionReady = ({ id, onReady }: { id: string; onReady: () => void }) => {
   useEffect(() => {
+    // Marca a seção como interativa: com HTML pré-renderizado (spec 0010), ela aparece antes de
+    // hidratar, e os testes de interação esperam por esta marca.
+    const section = document.getElementById(id);
+    if (section) section.dataset.ready = "true";
     onReady();
-  }, [onReady]);
+  }, [id, onReady]);
   return null;
 };
 
@@ -52,11 +56,15 @@ const needsFullPage = () => {
 /** Sinais de que a pessoa assumiu a rolagem (inclui arrastar a barra de rolagem). */
 const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 
-const Index = () => {
+/**
+ * `hydrated`: a página veio pré-renderizada com todas as seções (spec 0010). O cliente começa com
+ * todas montadas para bater com o HTML; o React hidrata cada Suspense quando o chunk chega.
+ */
+const Index = ({ hydrated = false }: { hydrated?: boolean }) => {
   // Seções abaixo da dobra montam uma por vez, cada uma numa tarefa curta, em vez de todas numa
   // tarefa longa logo depois da primeira tela (spec 0009). Com um destino de rolagem (âncora,
   // recarga, volta no histórico ou âncora seguida durante a montagem), montam todas de uma vez.
-  const [mountedCount, setMountedCount] = useState(() => (needsFullPage() ? SECTIONS.length : 1));
+  const [mountedCount, setMountedCount] = useState(() => (hydrated || needsFullPage() ? SECTIONS.length : 1));
   const cancelNext = useRef<() => void>();
   const allMounted = useRef(mountedCount === SECTIONS.length);
   allMounted.current = mountedCount === SECTIONS.length;
@@ -143,7 +151,7 @@ const Index = () => {
             {index < mountedCount ? (
               <Suspense fallback={<div className={minHeight} />}>
                 <Component />
-                <SectionReady onReady={mountNext} />
+                <SectionReady id={id} onReady={mountNext} />
               </Suspense>
             ) : (
               <div className={minHeight} />
