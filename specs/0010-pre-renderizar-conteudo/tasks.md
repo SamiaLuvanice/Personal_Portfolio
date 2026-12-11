@@ -14,8 +14,8 @@
 - [x] **T5 — Roteamento** (`vercel.json`, `nginx.conf`): caminhos desconhecidos vão para
   `app-shell.html`.
 - [x] **T6 — Portões** (`node .agents/scripts/gates.mjs`) com T1 verde e os E2E antigos verdes.
-- [ ] **T7 — Preview e medidas.** Preview da Vercel: `curl` sem JavaScript em `/` e numa rota
+- [ ] **T7 (só falta o Docker) — Preview e medidas.** Preview da Vercel: `curl` sem JavaScript em `/` e numa rota
   inexistente; console no dev e no preview; Lighthouse mobile com 5 rodadas intercaladas contra a
   `main`; Docker local servindo o mesmo HTML.
-- [ ] **T8 — Revisão** (`code-reviewer`, feita e tratada) e **QA** (`qa`, pendente, depois do preview) contra os critérios da spec.
+- [x] **T8 — Revisão** (`code-reviewer`, feita e tratada) e **QA** (`qa`, em produção) contra os critérios da spec.
 - [x] **T9 — Documentação** (`docs-impact.mjs` → `doc-sync-onboarding`) e `verification.md`.
