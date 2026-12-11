@@ -4,7 +4,8 @@ import App from './App.tsx'
 import './index.css'
 
 const root = document.getElementById('root')!
-const { pathname } = window.location
+// /index.html é o mesmo arquivo pré-renderizado da raiz: trata como "/" para não divergir na hidratação.
+const pathname = window.location.pathname === '/index.html' ? '/' : window.location.pathname
 
 // Com HTML pré-renderizado no build (spec 0010), o React só assume o conteúdo existente.
 // Sem ele (servidor de desenvolvimento e app-shell.html dos caminhos desconhecidos), renderiza do zero.

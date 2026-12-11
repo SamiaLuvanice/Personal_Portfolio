@@ -1072,3 +1072,17 @@ test.describe("conteúdo pré-renderizado no HTML (spec 0010)", () => {
     expect(html).toMatch(/<div id="root"><\/div>/);
   });
 });
+
+test("/index.html hidrata o portfólio sem divergência e /% cai no 404 (spec 0010)", async ({ page, request }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  await page.goto("/index.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Sâmia Luvanice");
+  await waitForHydration(page);
+  expect(problems.filter((text) => /hydrat|#418|#423|#425/i.test(text))).toEqual([]);
+  const malformed = await request.get("/%");
+  expect(malformed.status()).toBe(200);
+  expect(await malformed.text()).toMatch(/<div id="root"><\/div>/);
+});
