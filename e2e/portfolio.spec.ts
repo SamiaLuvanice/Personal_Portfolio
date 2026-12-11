@@ -23,6 +23,13 @@ async function loadAllSections(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+/** Espera as seções hidratarem: o HTML pré-renderizado aparece antes de responder a cliques (spec 0010). */
+async function waitForHydration(page: Page) {
+  for (const id of ["projects", "expertise", "experience", "contact"]) {
+    await expect(page.locator(`#${id}[data-ready="true"]`)).toHaveCount(1);
+  }
+}
+
 async function seriousViolations(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   return results.violations
@@ -206,15 +213,15 @@ test("sem interação, as seções abaixo da dobra ficam completas em até 3 s a
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("seguir uma âncora antes de todas as seções aparecerem leva à seção pedida (spec 0009)", async ({ page }) => {
-  // Momento ocioso que nunca chega: as seções seguintes só montam pela âncora.
+test("seguir uma âncora logo após o carregamento leva à seção pedida (specs 0009 e 0010)", async ({ page }) => {
+  // Desde a spec 0010 as seções já vêm no HTML; o escalonamento sem pré-renderização é coberto
+  // em Index.test.tsx. Momento ocioso que nunca chega: nada depende dele na página hidratada.
   await page.addInitScript(() => {
     window.requestIdleCallback = () => 0;
     window.cancelIdleCallback = () => {};
   });
   await page.goto("/");
-  await expect(page.locator("#projects-title")).toHaveCount(1);
-  await expect(page.locator("#contact-title")).toHaveCount(0);
+  await expect(page.locator("#contact-title")).toHaveCount(1);
 
   await page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Contato" }).click();
   await expect(page).toHaveURL(/#contact$/);
@@ -533,6 +540,7 @@ test("âncora direta posiciona a seção sem depender de rolagem posterior", asy
 
 test("com movimento reduzido, abrir um item da Expertise não anima a altura", async ({ page }) => {
   await page.goto("/#expertise");
+  await waitForHydration(page);
   const trigger = page.locator("#expertise").getByRole("button", { name: /Backend/ });
   await trigger.click();
   const region = page.locator("#expertise").getByRole("region", { name: /Backend/ });
@@ -1012,5 +1020,55 @@ test.describe("título interativo do Contato (spec 0008)", () => {
       expect(layout.scroll, `${width}px`).toBeLessThanOrEqual(width);
       expect(layout.right, `${width}px`).toBeLessThanOrEqual(width);
     }
+  });
+});
+
+test.describe("conteúdo pré-renderizado no HTML (spec 0010)", () => {
+  const visibleWords = (page: Page) =>
+    page.evaluate(() => (document.body.innerText.match(/[\p{L}\p{N}]+/gu) ?? []).length);
+
+  test("sem JavaScript, o HTML já traz títulos, projetos, links e textos alternativos", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Sâmia Luvanice");
+    for (const id of ["projects", "expertise", "experience", "contact"]) {
+      await expect(page.locator(`#${id} h2`).first()).toBeAttached();
+    }
+    for (const name of ["BestPrice IA", "StudyNice", "Sound House"]) {
+      await expect(page.locator("#projects").getByText(name).first()).toBeAttached();
+    }
+    const projectLinks = page.locator("#projects a[href]");
+    expect(await projectLinks.count()).toBeGreaterThan(0);
+    const imagesWithoutAlt = await page.locator("#projects img:not([alt])").count();
+    expect(imagesWithoutAlt).toBe(0);
+    const withoutJs = await visibleWords(page);
+    await context.close();
+
+    const jsPage = await browser.newPage();
+    await jsPage.goto("/");
+    await loadAllSections(jsPage);
+    const withJs = await visibleWords(jsPage);
+    await jsPage.close();
+    expect(withoutJs).toBeGreaterThanOrEqual(Math.ceil(withJs * 0.95));
+  });
+
+  test("com JavaScript, a hidratação não registra erro nem aviso de divergência", async ({ page }) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type())) problems.push(message.text());
+    });
+    page.on("pageerror", (error) => problems.push(error.message));
+    await page.goto("/");
+    await loadAllSections(page);
+    await page.waitForLoadState("networkidle");
+    expect(problems.filter((text) => /hydrat|#418|#423|#425|did not match/i.test(text))).toEqual([]);
+  });
+
+  test("caminho inexistente não recebe o portfólio pré-renderizado", async ({ request }) => {
+    const response = await request.get("/nao-existe");
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toMatch(/<div id="root"><\/div>/);
   });
 });
