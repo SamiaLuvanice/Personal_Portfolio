@@ -81,6 +81,10 @@ cache do `vercel.json`.
 Metadados em `index.html` (title, description, canonical, Open Graph, Twitter), `public/robots.txt` com
 `Sitemap:` e `public/sitemap.xml` com a URL de produção.
 
+Dados estruturados: um `script[type="application/ld+json"]` no `index.html` descreve `Person` e
+`WebSite` (issue #33), legível sem JS. O `sameAs` repete os links de `SOCIAL_LINKS`
+(`src/content/portfolio.ts`); `src/seo/structured-data.test.ts` falha se divergirem.
+
 Prévia de link: `public/og-image-2026.jpg` (1200 × 630, JPEG) é gerada do hero do build por
 `node scripts/generate-og-image.mjs` (rode depois de `npm run build`). A captura usa movimento
 reduzido, então a aurora sai no estado estático. Como a imagem tem cache de 7 dias, cada nova
