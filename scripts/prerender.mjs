@@ -1,7 +1,3 @@
-// Pré-renderiza a página inicial depois do build do cliente (spec 0010).
-// - dist/app-shell.html: o HTML com #root vazio, servido em qualquer caminho que não seja "/".
-// - dist/index.html: o mesmo HTML com o conteúdo da página dentro do #root.
-// Qualquer falha (render, template, conteúdo incompleto) encerra o build com erro.
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -15,6 +11,9 @@ const { render, injectApp, assertPrerendered } = await import(
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 const appHtml = await render("/");
 assertPrerendered(appHtml);
-await writeFile(path.join(dist, "app-shell.html"), template);
 await writeFile(path.join(dist, "index.html"), injectApp(template, appHtml));
-console.log(`Pré-renderização: index.html com ${appHtml.length} caracteres; app-shell.html gerado.`);
+
+const errorPath = path.join(dist, "404.html");
+const errorTemplate = await readFile(errorPath, "utf8");
+await writeFile(errorPath, injectApp(errorTemplate, await render("/404.html")));
+console.log("Pré-renderização concluída para index.html e 404.html.");

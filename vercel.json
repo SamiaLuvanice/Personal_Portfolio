@@ -3,12 +3,6 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/app-shell.html"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
