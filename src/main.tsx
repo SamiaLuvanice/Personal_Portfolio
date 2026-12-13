@@ -8,7 +8,7 @@ const root = document.getElementById('root')!
 const pathname = window.location.pathname === '/index.html' ? '/' : window.location.pathname
 
 // Com HTML pré-renderizado no build (spec 0010), o React só assume o conteúdo existente.
-// Sem ele (servidor de desenvolvimento e app-shell.html dos caminhos desconhecidos), renderiza do zero.
+// Sem ele (servidor de desenvolvimento), renderiza do zero.
 if (root.hasChildNodes()) {
   hydrateRoot(
     root,

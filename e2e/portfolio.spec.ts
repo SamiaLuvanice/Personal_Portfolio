@@ -232,6 +232,7 @@ test("seguir uma âncora logo após o carregamento leva à seção pedida (specs
 
 test("cards abrem cada projeto em nova aba e o filtro separa autorais de comerciais", async ({ page }) => {
   await page.goto("/#projects");
+  await waitForHydration(page);
   const list = page.getByRole("list", { name: "Projetos" });
   const hrefs = () => list.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   // A seção monta sob demanda e o filtro re-renderiza: lê de novo até estabilizar.
@@ -362,6 +363,7 @@ test("Iniciar conversa abre o e-mail preenchido e o endereço aparece como texto
 test("contato copia o e-mail e confirma (spec 0007)", async ({ page, context }) => {
   await page.goto("/#contact");
   const contact = page.locator("#contact");
+  await waitForHydration(page);
   const copy = contact.getByRole("button", { name: "Copiar e-mail" });
   const box = (await copy.boundingBox())!;
   expect(box.width).toBeGreaterThanOrEqual(44);
@@ -499,9 +501,21 @@ test("monograma do rodapé usa o degradê do favicon e leva ao início", async (
   await expect(page).toHaveURL(/#inicio$/);
 });
 
-test("rota desconhecida mostra a página 404", async ({ page }) => {
-  await page.goto("/rota-que-nao-existe");
-  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+test.describe("documento de erro", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("rota desconhecida mostra a página 404", async ({ page, request }) => {
+    expect((await page.goto("/#projects"))?.status()).toBe(200);
+    await expect(page.locator("#projects")).toBeInViewport();
+    const path = "/pasta/rota-que-nao-existe?origem=teste";
+    expect((await request.head(path)).status()).toBe(404);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByText("Página não encontrada.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+    await page.getByRole("link", { name: "Voltar ao início" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Sâmia Luvanice");
+  });
 });
 
 test("no tablet (768 px), o hero mostra os links e a barra inferior tem quatro links", async ({ page }) => {
@@ -1065,11 +1079,15 @@ test.describe("conteúdo pré-renderizado no HTML (spec 0010)", () => {
     expect(problems.filter((text) => /hydrat|#418|#423|#425|did not match/i.test(text))).toEqual([]);
   });
 
-  test("caminho inexistente não recebe o portfólio pré-renderizado", async ({ request }) => {
-    const response = await request.get("/nao-existe");
-    expect(response.status()).toBe(200);
-    const html = await response.text();
-    expect(html).toMatch(/<div id="root"><\/div>/);
+  test("recursos públicos preservam status e tipo de conteúdo", async ({ request }) => {
+    for (const [url, type] of [
+      ["/", "text/html"], ["/robots.txt", "text/plain"],
+      ["/sitemap.xml", "xml"], ["/curriculo.pdf", "application/pdf"],
+    ]) {
+      const response = await request.get(url);
+      expect(response.status(), url).toBe(200);
+      expect(response.headers()["content-type"], url).toContain(type);
+    }
   });
 });
 
@@ -1083,6 +1101,6 @@ test("/index.html hidrata o portfólio sem divergência e /% cai no 404 (spec 00
   await waitForHydration(page);
   expect(problems.filter((text) => /hydrat|#418|#423|#425/i.test(text))).toEqual([]);
   const malformed = await request.get("/%");
-  expect(malformed.status()).toBe(200);
-  expect(await malformed.text()).toMatch(/<div id="root"><\/div>/);
+  expect(malformed.status()).toBe(404);
+  expect(await malformed.text()).toContain("Página não encontrada.");
 });

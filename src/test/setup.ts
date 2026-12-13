@@ -30,3 +30,6 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// O jsdom não calcula rolagem. O posicionamento real das âncoras é coberto no Playwright.
+Element.prototype.scrollIntoView ??= () => {};
