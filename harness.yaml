@@ -44,6 +44,7 @@ docs_impact:
   "nginx.conf": [docs/architecture.md, README.md]
   "vite.config.ts": [docs/architecture.md]
   "index.html": [docs/architecture.md]
+  "lighthouserc.json": [docs/harness.md]
   "public/robots.txt": [docs/architecture.md]
   "public/sitemap.xml": [docs/architecture.md]
   ".github/**": [docs/harness.md]

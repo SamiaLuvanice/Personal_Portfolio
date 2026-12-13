@@ -48,7 +48,7 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg  # hooks locais
 |---|---|
 | Quality | lint, typecheck, Vitest e build, via `gates.mjs` |
 | E2E + acessibilidade | Playwright (desktop e mobile) com axe, sem violações sérias ou críticas |
-| Lighthouse | acessibilidade ≥ 0,9 e SEO ≥ 0,9 (bloqueiam); boas práticas ≥ 0,9 e desempenho ≥ 0,7 (avisos) |
+| Lighthouse | Acessibilidade ≥ 0,9 bloqueia em todas as páginas. SEO ≥ 0,9 bloqueia nas páginas indexáveis. O documento `404.html` declara `noindex` e fica fora desse limite de SEO. Boas práticas ≥ 0,9 e desempenho ≥ 0,7 geram avisos. |
 | Harness | testes do núcleo, `sync --check`, `diagnose` e actionlint |
 | Commit policy | a política de commits em todo o range do PR |
 | Secrets | gitleaks nos commits do evento |

@@ -7,3 +7,4 @@
 - `node .agents/scripts/docs-impact.mjs` apontou o README e o guia de arquitetura, ambos atualizados. O mapa de impacto inclui o README para nginx e Vercel. As instruções de agentes e o guia do harness foram conferidos. Passaram os 19 testes do harness, a checagem das projeções e o diagnóstico.
 - Limite da validação local: a resposta da infraestrutura da Vercel depende da publicação desta versão.
 - Execução final de `node .agents/scripts/gates.mjs --skip-install`: lint, tipos e build aprovados. Vitest passou 70 testes. Playwright passou 99, com 7 ignorados pelas condições de plataforma.
+- No PR #49, a primeira execução do Lighthouse aplicou o orçamento de indexação à página 404 com noindex e registrou 0,54 em SEO. A matriz mantém acessibilidade, boas práticas e desempenho para ambas as páginas e o orçamento de SEO para as páginas indexáveis. O preview publicado exigiu autenticação (302 nas sondagens anônimas).
