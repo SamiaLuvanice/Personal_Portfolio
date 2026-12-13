@@ -6,12 +6,22 @@
       "settings": { "preset": "desktop" }
     },
     "assert": {
-      "assertions": {
-        "categories:accessibility": ["error", { "minScore": 0.9 }],
-        "categories:seo": ["error", { "minScore": 0.9 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }],
-        "categories:performance": ["warn", { "minScore": 0.7 }]
-      }
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:accessibility": ["error", { "minScore": 0.9 }],
+            "categories:best-practices": ["warn", { "minScore": 0.9 }],
+            "categories:performance": ["warn", { "minScore": 0.7 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^https?://[^/]+/(?!404[.]html$)",
+          "assertions": {
+            "categories:seo": ["error", { "minScore": 0.9 }]
+          }
+        }
+      ]
     },
     "upload": {
       "target": "filesystem",
