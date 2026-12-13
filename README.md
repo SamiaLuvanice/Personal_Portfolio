@@ -23,7 +23,7 @@ Portfólio pessoal moderno desenvolvido com React 18, TypeScript e Tailwind CSS,
 - **Lucide React** - Ícones SVG limpos e consistentes
 
 ### Roteamento
-- **Sem biblioteca de roteamento** - `src/App.tsx` mostra `Index` em `/` e `NotFound` em qualquer outro caminho (`pathname` passado por `main.tsx`); `/` é pré-renderizada no build e hidratada no cliente, e a Vercel reescreve os demais caminhos para o `app-shell.html`
+- **Sem biblioteca de roteamento** - O build pré-renderiza a página inicial e a página de erro. A inicial é hidratada pelo React no navegador. Caminhos desconhecidos recebem HTTP 404 com a mensagem “Página não encontrada” e um link para voltar ao início, inclusive sem JavaScript.
 - **date-fns** - Manipulação de datas com locale pt-BR
 
 ### Development & Qualidade
@@ -117,7 +117,7 @@ npm run dev            # http://localhost:8080
 
 ## Docker (alternativa local/self-host)
 
-A produção é a Vercel; o Docker é uma alternativa para rodar o site localmente ou em servidor próprio: o build é servido por Nginx, com fallback para o `app-shell.html` nas rotas desconhecidas.
+A produção usa a Vercel. Para rodar o site localmente ou em servidor próprio, o contêiner Docker serve o build com nginx e usa `404.html` como documento de erro para caminhos desconhecidos.
 
 ### Subir o ambiente
 
@@ -214,7 +214,7 @@ Não há backend: a seção de contato usa um link `mailto:` montado por `src/li
 2) **Deploy automático:**
    - Cada PR ganha um preview; cada merge em `main` vai para produção
    - O GitHub Actions (`.github/workflows/ci.yml`) só valida; quem publica é a Vercel
-   - `vercel.json` define o fallback da SPA (`/app-shell.html`) e cabeçalhos de segurança/cache
+   - `vercel.json` define o comando de build, o diretório de saída e os cabeçalhos de segurança e cache. O build inclui o documento de erro `dist/404.html`.
 
 ### Vite
 - Path alias `@` apontando para `src/`

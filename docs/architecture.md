@@ -13,9 +13,9 @@ flowchart LR
   Expertise (`#expertise`), Experiência (`#experience`) e Contato (`#contact`), seguidos do rodapé
   (`Footer.tsx`, único `contentinfo`), além de `NotFound` para as demais rotas. Não há biblioteca
   de roteamento: `src/App.tsx` escolhe entre `Index` e `NotFound` pelo `pathname` recebido por prop
-  (`src/main.tsx` passa `window.location.pathname`). A página inicial é pré-renderizada no build
-  (spec 0010): `dist/index.html` já traz o conteúdo no `#root` e `main.tsx` usa `hydrateRoot`;
-  caminhos desconhecidos recebem `dist/app-shell.html` (`#root` vazio) e renderizam com `createRoot`.
+  (`src/main.tsx` passa `window.location.pathname`). O build pré-renderiza a página inicial em `dist/index.html`, que o React
+  hidrata no navegador (spec 0010). Também gera `dist/404.html` com a mensagem de erro e o link para
+  voltar ao início. Essa página funciona sem JavaScript (spec 0011).
   As seções da página ganham `data-ready` ao hidratar. Sem tema alternável: o esquema de cores é
   fixo por seção (`:root` claro e `.surface-dark` em `src/index.css`). Sem GSAP nem Framer Motion.
   O conteúdo fica em `src/content/portfolio.ts`; a lógica pura em `src/lib/filter-projects.ts` e
@@ -58,8 +58,8 @@ flowchart LR
 
 | Item | Onde |
 |---|---|
-| Build | `npm run build` → `dist/` (`vercel.json`): `vite build`, build SSR de `src/entry-server.tsx` em `dist-ssr/` e `scripts/prerender.mjs`, que grava `dist/index.html` pré-renderizado e `dist/app-shell.html`; o build falha se faltar o `h1` ou o `h2` de alguma seção (`src/prerender.ts`) |
-| Fallback da SPA | rewrite de todas as rotas para `/app-shell.html` (arquivos estáticos têm precedência, então `/` serve o `index.html` pré-renderizado); `vite preview` imita isso por um plugin em `vite.config.ts` |
+| Build | `npm run build` gera o cliente, compila `src/entry-server.tsx` em `dist-ssr/` e executa `scripts/prerender.mjs` para preencher `dist/index.html` e `dist/404.html`. O build falha se faltar o `h1` da página inicial ou o `h2` de alguma seção (`src/prerender.ts`). |
+| Roteamento | A raiz serve `index.html` e os recursos públicos são servidos diretamente. Caminhos desconhecidos recebem HTTP 404 com o documento `404.html`. No `vite preview`, um plugin em `vite.config.ts` aplica esse comportamento ao build local. |
 | Cabeçalhos | `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, HSTS; cache imutável em `/assets/*`; 7 dias (`max-age=604800, stale-while-revalidate=86400`) em `/hero/*`, `/projects/*` e `/og-image-*.jpg` |
 | Preview | um por PR (integração Git da Vercel) |
 | Produção | merge em `main` → https://samialuvanicedev.vercel.app |
@@ -73,7 +73,7 @@ O GitHub Actions apenas valida (`.github/workflows/ci.yml`); não publica nada.
 ### Alternativa: Docker (local ou servidor próprio)
 
 `docker compose up --build` gera o build e o serve com nginx na porta 8080 (`Dockerfile`,
-`nginx.conf`), com fallback da SPA para `/app-shell.html`. O `nginx.conf` não replica os cabeçalhos de segurança nem de
+`nginx.conf`), com `error_page 404 /404.html` para servir o documento de erro com o status original. O `nginx.conf` não replica os cabeçalhos de segurança nem de
 cache do `vercel.json`.
 
 ## SEO técnico

@@ -3,7 +3,7 @@ import NotFound from "./pages/NotFound";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
 type AppProps = {
-  /** Caminho pedido. No navegador vem de `window.location`; na pré-renderização do build, é "/". */
+  /** Caminho pedido. No navegador vem de `window.location`; no build, identifica o documento a gerar. */
   pathname: string;
   /** A página chegou pré-renderizada e está sendo hidratada (spec 0010). */
   hydrated?: boolean;
