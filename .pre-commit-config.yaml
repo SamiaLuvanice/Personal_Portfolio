@@ -26,7 +26,8 @@ repos:
         args: [--markdown-linebreak-ext=md]
         exclude: ^(\.agents/skills/(impeccable|shadcn|seo-audit|frontend-design|tdd)/|src/components/ui/)
       - id: end-of-file-fixer
-        exclude: ^(\.agents/skills/(impeccable|shadcn|seo-audit|frontend-design|tdd)/|src/components/ui/|public/.*\.(svg|pdf))
+        # Preserve os arquivos de verificação como fornecidos pelo Google e pelo Bing.
+        exclude: ^(\.agents/skills/(impeccable|shadcn|seo-audit|frontend-design|tdd)/|src/components/ui/|public/.*\.(svg|pdf)|public/(BingSiteAuth\.xml|google34374a7a0830cec7\.html)$)
       - id: check-yaml
       - id: check-json
         # tsconfig aceita comentários JSONC.

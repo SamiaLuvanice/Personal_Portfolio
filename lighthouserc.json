@@ -2,6 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
+      "autodiscoverUrlBlocklist": ["/google34374a7a0830cec7.html"],
       "numberOfRuns": 1,
       "settings": { "preset": "desktop" }
     },
