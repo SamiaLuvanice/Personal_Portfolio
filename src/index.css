@@ -494,9 +494,9 @@
     pointer-events: none;
   }
 
-  /* Título do Contato (spec 0008): cópias do texto sobre o h2, com a mesma quebra de linha. O
-     preenchimento das cópias repete a cor do título e o traço fica atrás dele (paint-order), então
-     só a borda externa das letras muda — o contraste do texto continua o de hoje. */
+  /* Título do Contato (0008 + 0012): outline/glow são irmãos do h2 (mesmo root), com a mesma
+     quebra de linha. O h2 fica com uma só cópia textual; as camadas não entram no textContent
+     do título. paint-order: só a borda externa muda — contraste do texto igual ao de hoje. */
   .contact-title-outline,
   .contact-title-glow {
     position: absolute;
@@ -530,13 +530,13 @@
     transition: opacity 0.45s ease-out;
   }
 
-  .contact-title[data-glow="true"] .contact-title-glow {
+  .contact-title-root[data-glow="true"] .contact-title-glow {
     opacity: 1;
     transition-duration: 0.25s;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .contact-title[data-drawn="true"] .contact-title-outline {
+    .contact-title-root[data-drawn="true"] .contact-title-outline {
       animation: contact-title-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
   }
@@ -550,6 +550,15 @@
 
   .roll-letter-track {
     transition-delay: calc(var(--i, 0) * 35ms);
+  }
+
+  /* Duas faces do roll via pseudo-elementos (spec 0012): sem nós de texto no H3. */
+  .roll-letter-track::before,
+  .roll-letter-track::after {
+    content: attr(data-letter);
+    display: block;
+    height: 1.2em;
+    line-height: 1.2;
   }
 
   .project-card-open {

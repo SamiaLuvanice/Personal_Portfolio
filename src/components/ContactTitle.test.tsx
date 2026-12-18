@@ -92,6 +92,7 @@ afterEach(() => {
 });
 
 const title = () => screen.getByRole("heading", { level: 2 });
+const root = () => title().parentElement as HTMLElement;
 
 describe("ContactTitle", () => {
   it("é um único h2 com o texto lido uma vez e cópias decorativas ocultas", () => {
@@ -100,7 +101,8 @@ describe("ContactTitle", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(title()).toHaveAccessibleName(TITLE);
     expect(title()).toHaveAttribute("id", "contact-title");
-    const decorative = title().querySelectorAll('[aria-hidden="true"]');
+    expect(title().textContent?.trim()).toBe(TITLE);
+    const decorative = root().querySelectorAll('[aria-hidden="true"]');
     expect(decorative).toHaveLength(2);
     decorative.forEach((layer) => expect(layer).toHaveTextContent(TITLE));
   });
@@ -108,70 +110,70 @@ describe("ContactTitle", () => {
   it("dispara a entrada ao entrar na tela, uma única vez", () => {
     mockMedia(false);
     render(<ContactTitle />);
-    expect(title()).not.toHaveAttribute("data-drawn");
+    expect(root()).not.toHaveAttribute("data-drawn");
     intersect(false);
-    expect(title()).not.toHaveAttribute("data-drawn");
+    expect(root()).not.toHaveAttribute("data-drawn");
     intersect(true);
-    expect(title()).toHaveAttribute("data-drawn", "true");
+    expect(root()).toHaveAttribute("data-drawn", "true");
     expect(disconnect).toHaveBeenCalled();
     intersect(false);
-    expect(title()).toHaveAttribute("data-drawn", "true");
+    expect(root()).toHaveAttribute("data-drawn", "true");
   });
 
   it("com mouse e hover fino, o brilho segue o ponteiro e apaga ao sair", () => {
     mockMedia(true);
     render(<ContactTitle />);
-    const heading = title();
-    vi.spyOn(heading, "getBoundingClientRect").mockReturnValue({ left: 100, top: 50, width: 800, height: 300 } as DOMRect);
+    const host = root();
+    vi.spyOn(host, "getBoundingClientRect").mockReturnValue({ left: 100, top: 50, width: 800, height: 300 } as DOMRect);
 
-    pointer("pointermove", heading, { clientX: 300, clientY: 150 });
-    expect(heading).toHaveAttribute("data-glow", "true");
+    pointer("pointermove", host, { clientX: 300, clientY: 150 });
+    expect(host).toHaveAttribute("data-glow", "true");
     flushFrames();
-    expect(heading.style.getPropertyValue("--gx")).toBe("200.0px");
-    expect(heading.style.getPropertyValue("--gy")).toBe("100.0px");
+    expect(host.style.getPropertyValue("--gx")).toBe("200.0px");
+    expect(host.style.getPropertyValue("--gy")).toBe("100.0px");
 
-    pointer("pointermove", heading, { clientX: 700, clientY: 250 });
+    pointer("pointermove", host, { clientX: 700, clientY: 250 });
     flushFrames(1);
-    const midX = parseFloat(heading.style.getPropertyValue("--gx"));
+    const midX = parseFloat(host.style.getPropertyValue("--gx"));
     expect(midX).toBeGreaterThan(200);
     expect(midX).toBeLessThan(600);
     flushFrames();
-    expect(heading.style.getPropertyValue("--gx")).toBe("600.0px");
+    expect(host.style.getPropertyValue("--gx")).toBe("600.0px");
 
-    pointer("pointerleave", heading);
-    expect(heading).toHaveAttribute("data-glow", "false");
+    pointer("pointerleave", host);
+    expect(host).toHaveAttribute("data-glow", "false");
   });
 
   it("no toque, não acende o brilho", () => {
     mockMedia(true);
     render(<ContactTitle />);
-    pointer("pointermove", title(), { clientX: 300, clientY: 150, pointerType: "touch" });
-    expect(title()).not.toHaveAttribute("data-glow", "true");
+    pointer("pointermove", root(), { clientX: 300, clientY: 150, pointerType: "touch" });
+    expect(root()).not.toHaveAttribute("data-glow", "true");
   });
 
   it("ao pedir menos movimento com a página aberta, o brilho apaga e o ponteiro deixa de ser seguido", () => {
     mockMedia(true);
     render(<ContactTitle />);
-    pointer("pointermove", title(), { clientX: 300, clientY: 150 });
+    pointer("pointermove", root(), { clientX: 300, clientY: 150 });
     flushFrames();
-    expect(title()).toHaveAttribute("data-glow", "true");
+    expect(root()).toHaveAttribute("data-glow", "true");
 
     setMatches(false);
-    expect(title()).not.toHaveAttribute("data-glow");
-    expect(title().style.getPropertyValue("--gx")).toBe("");
-    pointer("pointermove", title(), { clientX: 320, clientY: 160 });
-    expect(title()).not.toHaveAttribute("data-glow");
+    expect(root()).not.toHaveAttribute("data-glow");
+    expect(root().style.getPropertyValue("--gx")).toBe("");
+    pointer("pointermove", root(), { clientX: 320, clientY: 160 });
+    expect(root()).not.toHaveAttribute("data-glow");
 
     setMatches(true);
-    pointer("pointermove", title(), { clientX: 320, clientY: 160 });
-    expect(title()).toHaveAttribute("data-glow", "true");
+    pointer("pointermove", root(), { clientX: 320, clientY: 160 });
+    expect(root()).toHaveAttribute("data-glow", "true");
   });
 
   it("ao desmontar, solta o ponteiro, a preferência e o observador", () => {
     mockMedia(true);
     const { unmount } = render(<ContactTitle />);
-    const heading = title();
-    const removed = vi.spyOn(heading, "removeEventListener");
+    const host = root();
+    const removed = vi.spyOn(host, "removeEventListener");
     unmount();
     expect(removed).toHaveBeenCalledWith("pointermove", expect.any(Function));
     expect(removed).toHaveBeenCalledWith("pointerleave", expect.any(Function));
@@ -182,8 +184,8 @@ describe("ContactTitle", () => {
   it("sem hover fino ou com movimento reduzido, o ponteiro não acende o brilho", () => {
     mockMedia(false);
     render(<ContactTitle />);
-    pointer("pointermove", title(), { clientX: 300, clientY: 150 });
-    expect(title()).not.toHaveAttribute("data-glow", "true");
-    expect(title().style.getPropertyValue("--gx")).toBe("");
+    pointer("pointermove", root(), { clientX: 300, clientY: 150 });
+    expect(root()).not.toHaveAttribute("data-glow", "true");
+    expect(root().style.getPropertyValue("--gx")).toBe("");
   });
 });

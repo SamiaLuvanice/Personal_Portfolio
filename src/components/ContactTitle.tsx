@@ -4,28 +4,29 @@ import { useDrawOnce, usePointerGlow } from "@/hooks/use-title-effects";
 const TITLE = "Vamos construir algo relevante?";
 
 /**
- * Título do Contato (spec 0008): o texto preenchido é o próprio h2; por cima, duas cópias
- * decorativas com a mesma quebra de linha — o contorno da entrada e o brilho que segue o ponteiro.
+ * Título do Contato (specs 0008 e 0012): o h2 tem uma única cópia textual; outline e glow ficam
+ * fora do h2 (irmãos no mesmo root tipográfico), para o textContent indexável ser limpo.
  */
 const ContactTitle = () => {
-  const ref = useRef<HTMLHeadingElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useDrawOnce(ref);
   usePointerGlow(ref);
 
   return (
-    <h2
+    <div
       ref={ref}
-      id="contact-title"
-      className="contact-title relative font-display text-[2.5rem] font-bold uppercase leading-[0.98] tracking-tight md:text-6xl lg:text-8xl"
+      className="contact-title-root relative font-display text-[2.5rem] font-bold uppercase leading-[0.98] tracking-tight md:text-6xl lg:text-8xl"
     >
-      {TITLE}
+      <h2 id="contact-title" className="contact-title relative z-[1]">
+        {TITLE}
+      </h2>
       <span aria-hidden="true" className="contact-title-outline">
         {TITLE}
       </span>
       <span aria-hidden="true" className="contact-title-glow">
         {TITLE}
       </span>
-    </h2>
+    </div>
   );
 };
 

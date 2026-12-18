@@ -764,12 +764,19 @@ test.describe("hero Liquid Aurora (spec 0006)", () => {
 
 // ---- Spec 0008: título interativo do Contato ----
 
+/** Contorno da entrada terminou (clip ≈ inset completo; tolerância a lixo de float no %). */
+const outlineFullyDrawn = (clip: string) => {
+  const match = /^inset\(0px ([\d.]+)% 0px 0px\)$/.exec(clip);
+  return match !== null && Number(match[1]) < 0.05;
+};
+
 /** Estado do título: entrada, brilho (centro em px no título, raio e opacidade) e alinhamento. */
 async function contactTitleState(page: Page) {
   return page.evaluate(() => {
     const title = document.getElementById("contact-title")!;
-    const outline = title.querySelector<HTMLElement>(".contact-title-outline")!;
-    const glow = title.querySelector<HTMLElement>(".contact-title-glow")!;
+    const root = title.parentElement as HTMLElement;
+    const outline = root.querySelector<HTMLElement>(".contact-title-outline")!;
+    const glow = root.querySelector<HTMLElement>(".contact-title-glow")!;
     const lineRects = (node: Node) => {
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -777,10 +784,10 @@ async function contactTitleState(page: Page) {
     };
     const box = title.getBoundingClientRect();
     return {
-      drawn: title.dataset.drawn,
-      glow: title.dataset.glow,
-      gx: parseFloat(title.style.getPropertyValue("--gx")),
-      gy: parseFloat(title.style.getPropertyValue("--gy")),
+      drawn: root.dataset.drawn,
+      glow: root.dataset.glow,
+      gx: parseFloat(root.style.getPropertyValue("--gx")),
+      gy: parseFloat(root.style.getPropertyValue("--gy")),
       left: box.left,
       top: box.top,
       height: box.height,
@@ -790,7 +797,7 @@ async function contactTitleState(page: Page) {
       glowDisplay: getComputedStyle(glow).display,
       textLines: lineRects(title.firstChild!),
       outlineLines: lineRects(outline),
-      running: title.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
+      running: root.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
     };
   });
 }
@@ -879,12 +886,12 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     await expect(contact.getByRole("heading", { level: 2 })).toHaveAccessibleName("Vamos construir algo relevante?");
     await expect(contact.getByRole("region", { name: "Vamos construir algo relevante?" })).toHaveCount(1);
     // Contorno desenhado e, no desktop, brilho aceso: o axe avalia o estado que a maioria vê.
-    await expect(page.locator("#contact-title")).toHaveAttribute("data-drawn", "true");
-    await expect.poll(async () => (await contactTitleState(page)).outlineClip, { timeout: 4000 }).toBe("inset(0px 0% 0px 0px)");
+    await expect(page.locator(".contact-title-root")).toHaveAttribute("data-drawn", "true");
+    await expect.poll(async () => outlineFullyDrawn((await contactTitleState(page)).outlineClip), { timeout: 4000 }).toBe(true);
     if (isDesktop(page)) {
       const box = (await page.locator("#contact-title").boundingBox())!;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-      await expect(page.locator("#contact-title")).toHaveAttribute("data-glow", "true");
+      await expect(page.locator(".contact-title-root")).toHaveAttribute("data-glow", "true");
     }
     expect(await seriousViolations(page)).toEqual([]);
   });
@@ -894,8 +901,8 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     // "Só ao entrar na tela" é coberto no teste de unidade: aqui, carregar as seções já as mostra no celular.
     await page.goto("/");
     await scrollToContactTitle(page);
-    await expect(page.locator("#contact-title")).toHaveAttribute("data-drawn", "true");
-    await expect.poll(async () => (await contactTitleState(page)).outlineClip, { timeout: 4000 }).toBe("inset(0px 0% 0px 0px)");
+    await expect(page.locator(".contact-title-root")).toHaveAttribute("data-drawn", "true");
+    await expect.poll(async () => outlineFullyDrawn((await contactTitleState(page)).outlineClip), { timeout: 4000 }).toBe(true);
     expect((await contactTitleState(page)).running).toBe(0);
 
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -903,7 +910,7 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     await scrollToContactTitle(page);
     await page.waitForTimeout(300);
     const again = await contactTitleState(page);
-    expect(again.outlineClip).toBe("inset(0px 0% 0px 0px)");
+    expect(outlineFullyDrawn(again.outlineClip)).toBe(true);
     expect(again.running).toBe(0);
   });
 
@@ -912,7 +919,7 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/#contact");
     await scrollToContactTitle(page);
-    await expect.poll(async () => (await contactTitleState(page)).outlineClip, { timeout: 4000 }).toBe("inset(0px 0% 0px 0px)");
+    await expect.poll(async () => outlineFullyDrawn((await contactTitleState(page)).outlineClip), { timeout: 4000 }).toBe(true);
     const idle = await contactTitleState(page);
     const clip = { x: idle.left, y: idle.top, width: (await page.locator("#contact-title").boundingBox())!.width, height: idle.height };
     const x = idle.left + 300;
@@ -954,18 +961,18 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     // O ponto tocado precisa ser o próprio título, não uma camada por cima dele.
     expect(
       await page.evaluate(
-        ([px, py]) => !!document.elementFromPoint(px, py)?.closest("#contact-title"),
+        ([px, py]) => !!document.elementFromPoint(px, py)?.closest(".contact-title-root"),
         [x, y] as const,
       ),
     ).toBe(true);
     // Registra se o brilho chega a ligar em qualquer momento do toque, não só no estado final.
     await page.evaluate(() => {
-      const title = document.getElementById("contact-title")!;
+      const root = document.getElementById("contact-title")!.parentElement!;
       const w = window as unknown as { __glowSeen: boolean };
-      w.__glowSeen = title.dataset.glow === "true";
+      w.__glowSeen = root.dataset.glow === "true";
       new MutationObserver(() => {
-        if (title.dataset.glow === "true") w.__glowSeen = true;
-      }).observe(title, { attributes: true, attributeFilter: ["data-glow"] });
+        if (root.dataset.glow === "true") w.__glowSeen = true;
+      }).observe(root, { attributes: true, attributeFilter: ["data-glow"] });
     });
     await page.touchscreen.tap(x, y);
     await waitForScrollToSettle(page); // se o toque mover a página, o "antes" não pode cair no meio
@@ -1000,7 +1007,7 @@ test.describe("título interativo do Contato (spec 0008)", () => {
     await page.emulateMedia({ forcedColors: "active", reducedMotion: "no-preference" });
     await page.goto("/#contact");
     await scrollToContactTitle(page);
-    await expect(page.locator("#contact-title")).toHaveAttribute("data-drawn", "true");
+    await expect(page.locator(".contact-title-root")).toHaveAttribute("data-drawn", "true");
     await expect(page.locator(".contact-title-outline")).toBeHidden();
     await expect(page.locator(".contact-title-glow")).toBeHidden();
     const colors = await page.evaluate(() => {
@@ -1026,7 +1033,8 @@ test.describe("título interativo do Contato (spec 0008)", () => {
       expect(state.outlineLines, `${width}px`).toEqual(state.textLines);
       const layout = await page.evaluate(() => {
         const title = document.getElementById("contact-title")!;
-        const colors = [title, ...title.querySelectorAll("span")].map((el) => getComputedStyle(el).color);
+        const root = title.parentElement!;
+        const colors = [title, ...root.querySelectorAll(":scope > span")].map((el) => getComputedStyle(el).color);
         return { colors, scroll: document.documentElement.scrollWidth, right: title.getBoundingClientRect().right };
       });
       // As cópias pintam o preenchimento com a mesma cor do título: o contraste do texto não muda.

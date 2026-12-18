@@ -42,10 +42,10 @@ A ordem na página é Hero, Projetos, Expertise, Experiência e Contato, seguida
 abaixo da dobra são carregadas sob demanda e o conteúdo fica em `src/content/portfolio.ts`.
 
 - **Hero** - Nome em duas linhas, retrato, ações "Explorar projetos" e "Entrar em contato", links profissionais em ícones e aurora decorativa em P&B (`HeroAurora`): a cor aparece sob o ponteiro no desktop, num foco ambiente no toque e fica estática com movimento reduzido
-- **Projects** - Projetos com filtro (todos, autorais, comerciais) em cards (`ProjectCard`)
+- **Projects** - Projetos com filtro (todos, autorais, comerciais) em cards (`ProjectCard`); o nome no hover anima via CSS (`data-letter`) e o `h3` expõe o título completo uma única vez
 - **Expertise** - Accordion (Radix) com vários itens abertos e prévia ilustrada (`ExpertisePreview`)
 - **Experience** - Experiência profissional
-- **Contact** - Título interativo (`ContactTitle`): um contorno cinza se desenha numa varredura quando ele entra na tela (uma vez) e, no desktop, um brilho nas cores da marca segue o ponteiro pela borda das letras; no toque há só a entrada, e com movimento reduzido ou cores forçadas o título fica só preenchido. Botão "Iniciar conversa" (`mailto:` com assunto pronto) e endereço de e-mail em texto com botão "Copiar" (`CopyEmailButton`), que confirma a cópia e, se ela falhar, seleciona o endereço
+- **Contact** - Título interativo (`ContactTitle`): o `h2` traz o texto uma única vez (indexação limpa); contorno e brilho ficam em camadas decorativas ao lado. Um contorno cinza se desenha numa varredura quando ele entra na tela (uma vez) e, no desktop, um brilho nas cores da marca segue o ponteiro pela borda das letras; no toque há só a entrada, e com movimento reduzido ou cores forçadas o título fica só preenchido. Botão "Iniciar conversa" (`mailto:` com assunto pronto) e endereço de e-mail em texto com botão "Copiar" (`CopyEmailButton`), que confirma a cópia e, se ela falhar, seleciona o endereço
 - **SectionTitle** / **AvailabilityBadge** - Título de seção e selo de disponibilidade
 
 #### Navegação
