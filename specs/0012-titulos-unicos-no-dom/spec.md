@@ -3,7 +3,7 @@ numero: 0012
 titulo: Títulos únicos no DOM para indexação
 tipo: bug
 prioridade: P2
-status: pronta
+status: implementada
 toca: [interface]
 depende_de: ["0008", "0010"]
 issue: 37
