@@ -10,8 +10,8 @@ const CATEGORY_DOT = { autoral: "bg-accent", comercial: "bg-[hsl(var(--tertiary)
 const taglineOf = (project: Project) => project.title.slice(project.name.length).replace(/^\s*—\s*/, "");
 
 /**
- * Nome que "rola" letra a letra no hover/foco: cada letra tem duas cópias empilhadas e sobe meia
- * altura, com atraso escalonado (`--i`). Só CSS `transform`, sem biblioteca de animação.
+ * Nome que "rola" letra a letra no hover/foco: cada letra tem duas faces via `::before`/`::after`
+ * (`data-letter`), sem nós de texto no DOM (spec 0012). Só CSS `transform`, sem biblioteca.
  * Fica oculto do leitor de tela, que lê o título completo em texto corrido.
  */
 const RollingText = ({ text }: { text: string }) => {
@@ -20,16 +20,25 @@ const RollingText = ({ text }: { text: string }) => {
     <span aria-hidden="true" className="block select-none">
       {text.split(" ").map((word, wordIndex) => (
         <Fragment key={wordIndex}>
-          {wordIndex > 0 && " "}
+          {wordIndex > 0 && (
+            <span className="roll-letter inline-block h-[1.2em] overflow-hidden align-bottom">
+              <span
+                className="roll-letter-track flex flex-col leading-[1.2]"
+                data-letter={"\u00A0"}
+                style={{ "--i": index++ } as CSSProperties}
+              />
+            </span>
+          )}
           <span className="inline-block whitespace-nowrap">
             {[...word].map((letter) => {
               const i = index++;
               return (
                 <span key={i} className="roll-letter inline-block h-[1.2em] overflow-hidden align-bottom">
-                  <span className="roll-letter-track flex flex-col leading-[1.2]" style={{ "--i": i } as CSSProperties}>
-                    <span>{letter}</span>
-                    <span>{letter}</span>
-                  </span>
+                  <span
+                    className="roll-letter-track flex flex-col leading-[1.2]"
+                    data-letter={letter}
+                    style={{ "--i": i } as CSSProperties}
+                  />
                 </span>
               );
             })}

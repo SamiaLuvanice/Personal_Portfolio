@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { PROJECTS } from "@/content/portfolio";
 import Projects from "./Projects";
 
 const cardNames = () =>
@@ -58,11 +59,23 @@ describe("Projetos", () => {
     const card = screen.getByRole("link", { name: /StudyNice/ });
     const heading = within(card).getByRole("heading", { level: 3 });
     expect(heading).toHaveAccessibleName("StudyNice — Hábitos de estudo");
+    expect(heading.textContent?.trim()).toBe("StudyNice — Hábitos de estudo");
 
     const rolling = heading.querySelector("[aria-hidden='true']");
     expect(rolling).not.toBeNull();
     expect(rolling!.querySelectorAll(".roll-letter")).toHaveLength("StudyNice".length);
+    expect(rolling!.textContent).toBe("");
     expect(within(card).getByText("Hábitos de estudo")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("cada H3 de projeto expõe o título completo uma única vez no textContent", () => {
+    render(<Projects />);
+    for (const project of PROJECTS) {
+      const card = screen.getByRole("link", { name: new RegExp(project.name) });
+      const heading = within(card).getByRole("heading", { level: 3 });
+      expect(heading.textContent?.trim()).toBe(project.title);
+      expect(heading).toHaveAccessibleName(project.title);
+    }
   });
 
   it("oferece o link para os repositórios no GitHub", () => {
